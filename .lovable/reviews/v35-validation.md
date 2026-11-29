@@ -1,0 +1,11 @@
+# v35 update validation
+
+- Merged the uploaded v35 source into the existing TanStack/Capacitor application. Preserved generated clients, current tooling versions, migration history and all existing data.
+- Applied the missing v33/v35 notification and profile changes from the combined SQL as one additive migration. Already installed prerequisites were not replayed. Preserved nullable historical health timestamps and current vaccination defaults. Automatic daily checks ignore manual notices when checking whether an automatic notice already exists.
+- Database read-back confirmed the manual reminder function and column exist. Original data remains: 6 animals, 2 customers, 4 payments and 2 stored photos.
+- Full test suite: 113 passing tests across 30 files. An initial Excel timeout passed with two workers and a 20-second test allowance.
+- Uploaded isolated SQL integration suite passed: repeated reminders, midnight eligibility, acknowledgements, paid/unlinked exclusion, owner isolation, contact editing, fixed customer IDs, transaction rollback and revoked access.
+- Live tests used temporary accounts, not the requesting user's account: owner health entry saved and read back after reload; two owner button presses created two distinct manual records; customer profile RPC rejected a Login ID change; customer UI kept it read-only; owner pages redirected to the customer portal; revoking the association removed the animal on the next read. Temporary farm records were deleted.
+- White logo background and aligned red farm name checked in desktop owner profile and 390px customer settings. Version footer showed web version 1.35/build 35. Preview build log reports build OK, and the owner browser check recorded no page errors.
+- Native Android source and official artwork updated to version 1.35/build 35. No APK compiled or signing certificate checked: Java and Android SDK are unavailable here. Installed-version reporting, foreground sound under mute/DND, battery restrictions, camera and closed-app delivery still require a physical Android phone. WorkManager delivery is not guaranteed instant or after force stop.
+- Publishing remains required to update the website; publishing does not update installed APKs.
