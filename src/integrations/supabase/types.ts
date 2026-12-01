@@ -30,6 +30,7 @@ export type Database = {
           treatment: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           condition: string
@@ -89,6 +90,7 @@ export type Database = {
           user_id: string
           vaccine_due: string | null
         }
+        ComputedFields: never
         Insert: {
           arrival?: string
           breed?: string
@@ -158,6 +160,7 @@ export type Database = {
           parent_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -190,6 +193,7 @@ export type Database = {
           owner_id: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           customer_id: string
           owner_id: string
@@ -215,6 +219,7 @@ export type Database = {
           device_id: string
           notice_id: string
         }
+        ComputedFields: never
         Insert: {
           device_id: string
           notice_id: string
@@ -248,6 +253,7 @@ export type Database = {
           session_id: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at?: string
           id: string
@@ -273,6 +279,7 @@ export type Database = {
           token_hash: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           customer_id: string
           email: string
@@ -314,6 +321,7 @@ export type Database = {
           title: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           created_at?: string
@@ -371,6 +379,7 @@ export type Database = {
           user_id: string
           village: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           created_at?: string
@@ -402,6 +411,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           alias: string
           display_value: string
@@ -430,6 +440,7 @@ export type Database = {
           key: string
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           key: string
@@ -453,6 +464,7 @@ export type Database = {
           period_start: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           animal_id?: string | null
@@ -500,6 +512,7 @@ export type Database = {
           phone: string
           user_code: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_email?: string
           created_at?: string
@@ -525,6 +538,7 @@ export type Database = {
           role: Database["public"]["Enums"]["farm_account_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: Database["public"]["Enums"]["farm_account_role"]
           user_id: string
@@ -545,6 +559,7 @@ export type Database = {
           next_due: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -573,6 +588,153 @@ export type Database = {
           },
         ]
       }
+      web_push_delivery_state: {
+        Row: {
+          id: boolean
+          last_run: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          last_run: string
+        }
+        Update: {
+          id?: boolean
+          last_run?: string
+        }
+        Relationships: []
+      }
+      web_push_devices: {
+        Row: {
+          binding: string
+          created_at: string
+          endpoint: string
+          id: string
+          keys: NonNullable<Json>
+          metadata: NonNullable<Json>
+          secret_hash: string
+          session_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          binding: string
+          created_at?: string
+          endpoint: string
+          id: string
+          keys: NonNullable<Json>
+          metadata?: NonNullable<Json>
+          secret_hash: string
+          session_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          binding?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          keys?: NonNullable<Json>
+          metadata?: NonNullable<Json>
+          secret_hash?: string
+          session_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      web_push_events: {
+        Row: {
+          animal_id: string | null
+          created_at: string
+          event_day: string | null
+          id: string
+          notice_id: string | null
+          owner_kind: string | null
+          recipient_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          animal_id?: string | null
+          created_at?: string
+          event_day?: string | null
+          id?: string
+          notice_id?: string | null
+          owner_kind?: string | null
+          recipient_id: string
+        }
+        Update: {
+          animal_id?: string | null
+          created_at?: string
+          event_day?: string | null
+          id?: string
+          notice_id?: string | null
+          owner_kind?: string | null
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "web_push_events_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: true
+            referencedRelation: "customer_notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      web_push_jobs: {
+        Row: {
+          attempts: number
+          binding: string
+          created_at: string
+          device_id: string
+          event_id: string
+          id: string
+          lease: string | null
+          next_attempt: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          binding: string
+          created_at?: string
+          device_id: string
+          event_id: string
+          id?: string
+          lease?: string | null
+          next_attempt?: string
+          state?: string
+        }
+        Update: {
+          attempts?: number
+          binding?: string
+          created_at?: string
+          device_id?: string
+          event_id?: string
+          id?: string
+          lease?: string | null
+          next_attempt?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "web_push_jobs_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "web_push_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "web_push_jobs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "web_push_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       weights: {
         Row: {
           animal_id: string
@@ -582,6 +744,7 @@ export type Database = {
           kg: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -632,9 +795,33 @@ export type Database = {
           user_code: string
         }[]
       }
+      authorize_web_push_job: {
+        Args: { _claim: string; _job: string }
+        Returns: {
+          binding: string
+          code: string
+          endpoint: string
+          event_id: string
+          keys: Json
+          path: string
+        }[]
+      }
       background_device_viewer: {
         Args: { _device: string; _secret: string }
         Returns: string
+      }
+      bind_web_push_device: {
+        Args: {
+          _binding: string
+          _device: string
+          _endpoint: string
+          _keys: Json
+          _metadata?: Json
+          _secret: string
+          _session: string
+          _user: string
+        }
+        Returns: undefined
       }
       can_read_animal_care: { Args: { _animal_id: string }; Returns: boolean }
       can_read_customer_notice: {
@@ -647,9 +834,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_web_push_jobs: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          claim: string
+          job_id: string
+        }[]
+      }
       connect_customer: { Args: { _code: string }; Returns: undefined }
       customer_animal_photos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           animal_id: string
           photo_path: string
@@ -659,7 +853,7 @@ export type Database = {
         Args: { _customer: string; _owner: string }
         Returns: boolean
       }
-      customer_portal: { Args: never; Returns: Json }
+      customer_portal: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_owned_animal: { Args: { _animal_id: string }; Returns: undefined }
       delete_owned_customer: {
         Args: { _customer_id: string }
@@ -676,12 +870,20 @@ export type Database = {
         }
         Returns: undefined
       }
-      farm_storage_usage: { Args: never; Returns: Json }
+      farm_storage_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      fill_web_push_jobs: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      finish_web_push_job: {
+        Args: { _claim: string; _job: string; _result: string }
+        Returns: undefined
+      }
       invite_customer: {
         Args: { _customer_id: string; _email: string }
         Returns: string
       }
-      is_farm_owner: { Args: never; Returns: boolean }
+      is_farm_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       limit_login_attempt: {
         Args: { _key: string; _limit: number }
         Returns: boolean
@@ -722,8 +924,18 @@ export type Database = {
         Args: { _device: string; _secret: string }
         Returns: undefined
       }
-      remind_unpaid_customers: { Args: never; Returns: number }
-      remind_unpaid_customers_now: { Args: never; Returns: number }
+      remind_unpaid_customers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      remind_unpaid_customers_now: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      remove_web_push_device: {
+        Args: { _binding: string; _device: string; _secret: string }
+        Returns: undefined
+      }
       reset_owned_farm: { Args: { _confirmation: string }; Returns: undefined }
       revoke_background_device: {
         Args: { _device: string; _secret: string }
@@ -738,6 +950,30 @@ export type Database = {
         Returns: undefined
       }
       shared_animal: { Args: { _animal_id: string }; Returns: Json }
+      web_push_delivery_health: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      web_push_device_status: {
+        Args: {
+          _binding: string
+          _device: string
+          _endpoint?: string
+          _keys?: Json
+          _secret: string
+          _session: string
+          _user: string
+        }
+        Returns: boolean
+      }
+      web_push_event_allowed: {
+        Args: { _device: string; _event: string }
+        Returns: boolean
+      }
+      web_push_session_valid: {
+        Args: { _session: string; _user: string }
+        Returns: boolean
+      }
     }
     Enums: {
       farm_account_role: "owner" | "customer"

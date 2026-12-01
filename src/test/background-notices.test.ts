@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   native: { bindAccount: vi.fn(), prepare: vi.fn(), activate: vi.fn(), stop: vi.fn() },
-  getUser: vi.fn(), rpc: vi.fn(), checkPermissions: vi.fn(), platform: "android", nativePlatform: true,
+  signOut: vi.fn(), getUser: vi.fn(), rpc: vi.fn(), checkPermissions: vi.fn(), platform: "android", nativePlatform: true,
 }));
 vi.mock("@capacitor/core", () => ({
   Capacitor: { isNativePlatform: () => mocks.nativePlatform, getPlatform: () => mocks.platform },
   registerPlugin: () => mocks.native,
 }));
 vi.mock("@capacitor/local-notifications", () => ({ LocalNotifications: { checkPermissions: mocks.checkPermissions } }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: mocks.getUser }, rpc: mocks.rpc } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: mocks.getUser, signOut: mocks.signOut }, rpc: mocks.rpc } }));
 beforeEach(() => {
   vi.resetModules(); vi.resetAllMocks();
   mocks.nativePlatform = true; mocks.platform = "android";
@@ -85,4 +85,13 @@ it("preserves existing scheduled work on a transient polling check failure",asyn
  mocks.rpc.mockImplementation(async(name)=>({error:name==="poll_customer_notifications_v2"?{code:"503"}:null}));
  await expect(syncBackgroundNotices("customer-a","customer")).rejects.toThrow("could not be verified");
  expect(mocks.native.activate).not.toHaveBeenCalled();expect(mocks.native.stop).not.toHaveBeenCalled();
+});
+
+it("signs out only this session while clearing this phone's background work",async()=>{
+ const {signOutFarmAccount}=await import("@/lib/background-notices");mocks.signOut.mockResolvedValue({error:null});
+ await signOutFarmAccount();expect(mocks.signOut).toHaveBeenCalledWith({scope:"local"});expect(mocks.native.stop).toHaveBeenCalledOnce();
+});
+it("reports a failed local sign-out instead of claiming success",async()=>{
+ const {signOutFarmAccount}=await import("@/lib/background-notices");mocks.signOut.mockResolvedValue({error:new Error("offline")});
+ await expect(signOutFarmAccount()).rejects.toThrow("offline");expect(mocks.signOut).toHaveBeenCalledTimes(1);
 });

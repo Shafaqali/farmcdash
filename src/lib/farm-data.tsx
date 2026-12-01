@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { watchSession } from "@/lib/watch-session";
 import type { AccountRole } from "@/lib/account-access";
 import { carePeriods } from "@/lib/care-billing";
 import { clearPhoneAlerts } from "@/lib/local-alerts";
@@ -31,6 +32,9 @@ type Store = Data & {
   loading: boolean;
   session: Session | null;
   authReady: boolean;
+  authError: string;
+  retryAuth: () => void;
+  retryAccount: () => void;
   isAdmin: boolean;
   role: AccountRole | null;
   roleReady: boolean;
@@ -80,6 +84,11 @@ async function fetchAll(uid: string): Promise<Data> {
 export function FarmProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [authAttempt, setAuthAttempt] = useState(0);
+  const [roleAttempt, setRoleAttempt] = useState(0);
+  const retryAuth = useCallback(() => setAuthAttempt(value => value + 1), []);
+  const retryAccount = useCallback(() => setRoleAttempt(value => value + 1), []);
   const [role, setRole] = useState<AccountRole | null>(null);
   const [roleReady, setRoleReady] = useState(false);
   const [roleError, setRoleError] = useState("");
@@ -90,10 +99,16 @@ export function FarmProvider({ children }: { children: ReactNode }) {
   const accountKey = useRef("");
   const requestGeneration = useRef(0);
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => { if (event === "SIGNED_OUT" || accountKey.current !== (s?.user.id ?? "")) { accountKey.current = s?.user.id ?? ""; requestGeneration.current++; clearPrivatePhotoUrls(); setData(empty); } setSession(s); setAuthReady(true); });
-    supabase.auth.getSession().then(({ data }) => { accountKey.current = data.session?.user.id ?? ""; setSession(data.session); setAuthReady(true); });
-    return () => sub.subscription.unsubscribe();
-  }, []);
+    setAuthError("");
+    return watchSession(supabase.auth, (s, event) => {
+      if (event === "SIGNED_OUT" || accountKey.current !== (s?.user.id ?? "")) {
+        accountKey.current = s?.user.id ?? "";
+        requestGeneration.current++;
+        clearPrivatePhotoUrls(); setData(empty);
+      }
+      setSession(s); setAuthError(""); setAuthReady(true);
+    }, () => setAuthError("Could not restore your session. Check your connection and retry."));
+  }, [authAttempt]);
 
   const uid = session?.user.id;
   useEffect(() => {
@@ -115,14 +130,14 @@ export function FarmProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true; setRole(null); setRoleReady(false); setRoleError("");
     if (!uid) { setRoleReady(true); return; }
-    void supabase.from("user_roles").select("role").eq("user_id", uid).single().then(({ data, error }) => {
+    void Promise.resolve(supabase.from("user_roles").select("role").eq("user_id", uid).single()).then(({ data, error }) => {
       if (!active) return;
-      if (error || !data) setRoleError("Your account permissions could not be loaded. Please sign in again.");
+      if (error || !data) setRoleError("Your account permissions could not be loaded. Check your connection and retry.");
       else setRole(data.role);
       setRoleReady(true);
-    });
+    }).catch(() => { if (active) { setRoleError("Your account permissions could not be loaded. Check your connection and retry."); setRoleReady(true); } });
     return () => { active = false; };
-  }, [uid]);
+  }, [uid, roleAttempt]);
   useEffect(() => { if (uid && roleReady) void reload().catch((e) => setRoleError(e.message)); else setData(empty); }, [uid, roleReady, reload]);
   useEffect(() => {
     if (authReady && (!uid || (roleReady && role !== "owner"))) void clearPhoneAlerts();
@@ -151,7 +166,7 @@ export function FarmProvider({ children }: { children: ReactNode }) {
   };
   const meta = session?.user.user_metadata as { full_name?: string; name?: string } | undefined;
   const userName = meta?.full_name || meta?.name || session?.user.email?.split("@")[0] || "";
-  return <Ctx.Provider value={{ ...data, loading, session, authReady, isAdmin, role, roleReady, roleError, uid: uid ?? null, addCustomer, userName, reload, addPayment, updatePayment }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...data, loading, session, authReady, authError, retryAuth, retryAccount, isAdmin, role, roleReady, roleError, uid: uid ?? null, addCustomer, userName, reload, addPayment, updatePayment }}>{children}</Ctx.Provider>;
 }
 export const useFarm = () => { const c = useContext(Ctx); if (!c) throw new Error("FarmProvider missing"); return c; };
 

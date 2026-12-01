@@ -1,3 +1,4 @@
+import { WebPushSettings } from "@/components/WebPushSettings";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { BellRing } from "lucide-react";
@@ -99,7 +100,7 @@ export function NotificationPermissionControl() {
     const timer = window.setInterval(() => void refresh(), 60000);
     return () => { active = false; window.clearInterval(timer); };
   }, [supported, uid, role]);
-  if (!supported) return <p className="text-sm text-muted-foreground">Use the bell for updates. Phone reminders are available in the Android app.</p>;
+  if (!supported) return <WebPushSettings />;
   return <div className="space-y-3">
     <Button className="h-11 w-full rounded-xl" variant={ready ? "outline" : "default"} disabled={busy || checking || loading || !uid || (role !== "owner" && role !== "customer")} onClick={async () => {
       if (ready) {

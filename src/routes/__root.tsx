@@ -1,3 +1,4 @@
+import { WebPushBridge } from "@/components/WebPushSettings";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -101,6 +102,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/branding/pwa-180.png" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
@@ -131,6 +134,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <FarmProvider>
         <NativeBridge />
+        <WebPushBridge />
         <AppOpening />
         <AuthGate />
 
@@ -142,11 +146,12 @@ function RootComponent() {
 
 function AuthGate() {
   const path = useLocation({ select: (l) => l.pathname });
-  const { session, authReady, role, roleReady, roleError } = useFarm();
+  const { session, authReady, authError, retryAuth, retryAccount, role, roleReady, roleError } = useFarm();
+  if (authError) return <div role="alert" className="space-y-4 p-8 text-center"><p>{authError}</p><button className="rounded-xl border px-4 py-3 font-semibold" onClick={retryAuth}>Retry session</button></div>;
   if (!authReady) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>;
   if (!session) return <LoginScreen />;
   if (!roleReady) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading account…</div>;
-  if (roleError || !role) return <div role="alert" className="p-8 text-center text-destructive">{roleError || "Account permissions unavailable"}</div>;
+  if (roleError || !role) return <div role="alert" className="p-8 text-center text-destructive"><p>{roleError || "Account permissions unavailable"}</p><button className="mt-4 rounded-xl border px-4 py-3 font-semibold" onClick={retryAccount}>Retry account</button></div>;
   if (role === "customer") {
     if (!customerRouteAllowed(path)) return <Navigate to="/my-animals" replace />;
     return <CustomerShell><Outlet /></CustomerShell>;

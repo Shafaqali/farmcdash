@@ -1,3 +1,4 @@
+import { rememberPushDestination } from "@/lib/web-push";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { Brand } from "./Brand";
@@ -53,6 +54,7 @@ export function LoginScreen() {
   const google = async () => {
     setBusy(true); setError("");
     try {
+      rememberPushDestination();
       const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
       if (r.error) throw r.error;
     } catch (err) { setError(err instanceof Error ? err.message : "Google sign-in failed. Please try again."); }

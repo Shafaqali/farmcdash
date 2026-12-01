@@ -127,6 +127,13 @@
       "when": 1795826959780,
       "tag": "0017_v35_customer_updates_manual_reminders_fixed_login",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796147287841,
+      "tag": "0018_v37_web_push",
+      "breakpoints": true
     }
   ]
 }

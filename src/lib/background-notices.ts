@@ -66,7 +66,9 @@ export async function stopBackgroundNotices() {
 }
 
 export async function signOutFarmAccount() {
+  const { disableWebPush } = await import("@/lib/web-push");
+  await disableWebPush();
   await stopBackgroundNotices();
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) throw error;
 }
