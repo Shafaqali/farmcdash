@@ -22,6 +22,7 @@ import { Route as AnimalsNewRouteImport } from './routes/animals.new'
 import { Route as CustomersIdRouteImport } from './routes/customers.$id'
 import { Route as ApiPublicAccountsRouteImport } from './routes/api/public/accounts'
 import { Route as ApiPublicWebPushRouteImport } from './routes/api/public/web-push'
+import { Route as ApiPublicWebPushDispatchRouteImport } from './routes/api/public/web-push-dispatch'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,12 @@ const ApiPublicWebPushRoute = ApiPublicWebPushRouteImport.update({
   path: '/api/public/web-push',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebPushDispatchRoute =
+  ApiPublicWebPushDispatchRouteImport.update({
+    id: '/api/public/web-push-dispatch',
+    path: '/api/public/web-push-dispatch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/customers/$id': typeof CustomersIdRoute
   '/api/public/accounts': typeof ApiPublicAccountsRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
+  '/api/public/web-push-dispatch': typeof ApiPublicWebPushDispatchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
   '/customers/$id': typeof CustomersIdRoute
   '/api/public/accounts': typeof ApiPublicAccountsRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
+  '/api/public/web-push-dispatch': typeof ApiPublicWebPushDispatchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/customers/$id': typeof CustomersIdRoute
   '/api/public/accounts': typeof ApiPublicAccountsRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
+  '/api/public/web-push-dispatch': typeof ApiPublicWebPushDispatchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/api/public/accounts'
     | '/api/public/web-push'
+    | '/api/public/web-push-dispatch'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/api/public/accounts'
     | '/api/public/web-push'
+    | '/api/public/web-push-dispatch'
   id:
     | '__root__'
     | '/'
@@ -181,6 +193,7 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/api/public/accounts'
     | '/api/public/web-push'
+    | '/api/public/web-push-dispatch'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -194,6 +207,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   ApiPublicAccountsRoute: typeof ApiPublicAccountsRoute
   ApiPublicWebPushRoute: typeof ApiPublicWebPushRoute
+  ApiPublicWebPushDispatchRoute: typeof ApiPublicWebPushDispatchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -289,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebPushRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/web-push-dispatch': {
+      id: '/api/public/web-push-dispatch'
+      path: '/api/public/web-push-dispatch'
+      fullPath: '/api/public/web-push-dispatch'
+      preLoaderRoute: typeof ApiPublicWebPushDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -328,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   ApiPublicAccountsRoute: ApiPublicAccountsRoute,
   ApiPublicWebPushRoute: ApiPublicWebPushRoute,
+  ApiPublicWebPushDispatchRoute: ApiPublicWebPushDispatchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

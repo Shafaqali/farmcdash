@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { createECDH, createHash } from "node:crypto";
 import {
   deviceProof,
   subscriptionInput,
@@ -13,8 +14,18 @@ const db = supabaseAdmin as unknown as SupabaseClient;
 const headers = { "Cache-Control": "no-store" };
 const reply = (data: object, status = 200) => Response.json(data, { status, headers });
 export function webPushConfig() {
-  const publicKey = process.env["WEB_PUSH_VAPID_PUBLIC_KEY"],
-    privateKey = process.env["WEB_PUSH_VAPID_PRIVATE_KEY"],
+  let publicKey = process.env["WEB_PUSH_VAPID_PUBLIC_KEY"],
+    privateKey = process.env["WEB_PUSH_VAPID_PRIVATE_KEY"];
+  const seed = process.env["WEB_PUSH_VAPID_SEED"];
+  if ((!publicKey || !privateKey) && seed && seed.length >= 32) {
+    // Keys derive from a stored random seed so no key value ever passes through chat or code.
+    const priv = createHash("sha256").update(`vapid:${seed}`).digest();
+    const ecdh = createECDH("prime256v1");
+    ecdh.setPrivateKey(priv);
+    privateKey = priv.toString("base64url");
+    publicKey = ecdh.getPublicKey().toString("base64url");
+  }
+  const
     subject = process.env["WEB_PUSH_VAPID_SUBJECT"],
     origin = process.env["WEB_PUSH_ORIGIN"];
   if (
@@ -250,8 +261,8 @@ export async function sendWebPush(delivery: PushDelivery, transport: typeof fetc
     ? ("retry" as const)
     : ("drop" as const);
 }
-export async function handleWebPushDispatch(request: Request) {
-  if (!authorizedDispatch(request)) return reply({ error: "Not allowed" }, 401);
+export async function handleWebPushDispatch(request: Request, cronVerified = false) {
+  if (!cronVerified && !authorizedDispatch(request)) return reply({ error: "Not allowed" }, 401);
   try {
     webPushConfig();
     const claimed = await db.rpc("claim_web_push_jobs");

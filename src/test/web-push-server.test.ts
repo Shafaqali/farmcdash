@@ -190,3 +190,19 @@ it("acknowledges an expired provider response for subscription cleanup", async (
     vi.unstubAllGlobals();
   }
 });
+
+describe("VAPID seed derivation", () => {
+  it("derives a valid stable key pair from the seed", async () => {
+    vi.stubEnv("WEB_PUSH_VAPID_PUBLIC_KEY", "");
+    vi.stubEnv("WEB_PUSH_VAPID_PRIVATE_KEY", "");
+    vi.stubEnv("WEB_PUSH_VAPID_SEED", "s".repeat(64));
+    vi.stubEnv("WEB_PUSH_VAPID_SUBJECT", "mailto:admin@example.com");
+    vi.stubEnv("WEB_PUSH_ORIGIN", "https://farm.test");
+    vi.stubEnv("WEB_PUSH_DISPATCH_SECRET", "a".repeat(64));
+    const { webPushConfig } = await import("@/lib/web-push.server");
+    const a = webPushConfig(), b = webPushConfig();
+    expect(a.publicKey).toMatch(/^B[A-Za-z0-9_-]{86}$/);
+    expect(a.privateKey).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(b.publicKey).toBe(a.publicKey);
+  });
+});
