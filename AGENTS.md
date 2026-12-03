@@ -40,3 +40,5 @@
 - Storage usage uses owner-checked farm_storage_usage for attributable files and estimated rows only; unknown sizes stay incomplete and quotas are never inferred.
 - Vaccines use atomic record_owned_vaccination; private photo URLs use account-scoped memory caches; new photos share a resizing picker. Priority Android polls retain session/association checks and batch routine notices without replay.
 - Profile version footers use App.getInfo on native devices and generated Android version metadata on web, avoiding false installed-version claims.
+
+- Web push: VAPID keys derive from WEB_PUSH_VAPID_SEED; managed cron calls /api/public/web-push-dispatch (keys never exposed).
