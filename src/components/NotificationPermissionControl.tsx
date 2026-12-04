@@ -18,6 +18,8 @@ export function NotificationPermissionControl() {
   const [backgroundIssue, setBackgroundIssue] = useState("");
   const [lastCheck, setLastCheck] = useState(0);
   const [backgroundRestricted, setBackgroundRestricted] = useState(false);
+  const [batteryOptimized, setBatteryOptimized] = useState(false);
+  const [pushRegistered, setPushRegistered] = useState(false);
   const account = useRef(uid);
   account.current = uid;
   const returning = useRef(false);
@@ -85,7 +87,7 @@ export function NotificationPermissionControl() {
     return () => { disposed = true; remove?.(); };
   }, [supported, finish, uid, refreshStatus]);
   useEffect(() => {
-    setBackgroundIssue(""); setLastCheck(0); setBackgroundRestricted(false);
+    setBackgroundIssue(""); setLastCheck(0); setBackgroundRestricted(false); setBatteryOptimized(false); setPushRegistered(false);
     if (!supported || role !== "customer") return;
     let active = true;
     const refresh = async () => {
@@ -93,6 +95,8 @@ export function NotificationPermissionControl() {
         const status = await BackgroundNotices.status();
         if (!active) return;
         setLastCheck(status.lastCheck || 0); setBackgroundRestricted(status.backgroundRestricted === true);
+        setBatteryOptimized(status.batteryOptimized === true);
+        setPushRegistered(status.pushRegistered === true);
         setBackgroundIssue(status.result === "server_update_required" ? "Background alerts need the supplied SQL update applied through Lovable." : status.result === "retrying" ? "Background checks are retrying. Check internet access and the farm service." : status.result === "sign_in_required" ? "Sign in again and enable notifications to restore background access." : "");
       } catch { /* Setup button reports registration failures. */ }
     };
@@ -136,7 +140,9 @@ export function NotificationPermissionControl() {
     {ready && <p className="text-xs text-muted-foreground">{readiness.sound ? "Notification tone enabled. Tap above to manage notifications." : "Sound is off in Android settings. Tap above to turn it on."}</p>}
     {message && <p role="status" className="text-xs leading-relaxed text-muted-foreground">{message}</p>}
     {supported && role === "customer" && <p className="text-xs text-muted-foreground">{lastCheck ? `Last background check: ${new Date(lastCheck).toLocaleString("en-IN")}` : "Waiting for the first background check."}</p>}
+    {supported && role === "customer" && <p className="text-xs text-muted-foreground">{pushRegistered ? "Push device registered. Delivery also requires the farm notification service to be active." : "Push device not registered yet. Background polling remains available after alerts are enabled."}</p>}
     {backgroundRestricted && <div className="space-y-2 rounded-lg border border-destructive/20 p-3"><p className="text-xs text-destructive">Android has restricted background activity. In app settings, open Battery and allow unrestricted background use.</p><Button size="sm" variant="outline" onClick={() => void BackgroundNotices.openBackgroundSettings().catch(() => setMessage("Open Android app settings, then Battery, and allow background use."))}>Open app battery settings</Button></div>}
+    {supported && role === "customer" && batteryOptimized && !backgroundRestricted && <div className="space-y-2 rounded-lg border p-3"><p className="text-xs text-muted-foreground">Battery optimization can delay alerts while the app is closed. In app settings, open Battery and allow unrestricted background use. Some phones also require Auto-start permission.</p><Button size="sm" variant="outline" onClick={() => void BackgroundNotices.openBackgroundSettings().catch(() => setMessage("Open Android app settings, then Battery, and allow background use."))}>Open app battery settings</Button></div>}
     {backgroundIssue && <p role="status" className="text-xs text-destructive">{backgroundIssue}</p>}
     <p className="text-xs text-muted-foreground">Android controls delivery. Reopen the app after a force stop.</p>
   </div>;

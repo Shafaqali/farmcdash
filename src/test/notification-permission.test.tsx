@@ -104,3 +104,11 @@ it("identifies restricted background delivery and shows the last check",async()=
  expect(screen.getByRole("button",{name:"Open app battery settings"})).toBeInTheDocument();
  expect(screen.queryByRole("button",{name:"Notifications enabled"})).not.toBeInTheDocument();
 });
+
+it("shows battery optimization guidance even when Android has not marked the app restricted", async () => {
+  mocks.role = "customer";
+  mocks.status.mockResolvedValue({ permission: true, enabled: true, batteryOptimized: true, backgroundRestricted: false });
+  render(<NotificationPermissionControl />);
+  await screen.findByText(/Battery optimization can delay alerts/);
+  expect(screen.getByRole("button", { name: "Open app battery settings" })).toBeInTheDocument();
+});

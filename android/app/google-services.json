@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "819210494782",
+    "project_id": "star-goats-farm",
+    "storage_bucket": "star-goats-farm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:819210494782:android:485bad838c8343bdac826f",
+        "android_client_info": {
+          "package_name": "com.farmcare.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVltyjjNRNf_LUOwgu4ecCFzR8CLhnMAU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -134,6 +134,13 @@
       "when": 1796147287841,
       "tag": "0018_v37_web_push",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796404713182,
+      "tag": "0019_v38_native_customer_push",
+      "breakpoints": true
     }
   ]
 }

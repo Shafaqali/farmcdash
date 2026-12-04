@@ -27,11 +27,33 @@ public class CustomerNoticeWorker extends Worker {
             try {
                 synchronized (BackgroundNoticeStore.LOCK) { snapshot = BackgroundNoticeStore.load(getApplicationContext()); }
                 if (snapshot == null || !snapshot.optBoolean("enabled")) return Result.success();
+                String expectedDevice = getInputData().getString("expectedDevice");
+                if (expectedDevice != null && !expectedDevice.equals(snapshot.optString("device"))) return Result.success();
                 if (!BackgroundNoticesPlugin.canNotify(getApplicationContext())) {
                     record(snapshot, "permission_blocked"); return Result.success();
                 }
                 BackgroundNoticesPlugin.createChannel(getApplicationContext());
-                boolean includeRoutine = System.currentTimeMillis() - snapshot.optLong("lastRoutineCheck", 0) >= 3L * 60 * 60 * 1000;
+                // Registration failures must never prevent the existing polling fallback.
+                try {
+                    String token = com.google.android.gms.tasks.Tasks.await(
+                        com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken(), 10, java.util.concurrent.TimeUnit.SECONDS);
+                    request(snapshot, "register_customer_fcm", credential(snapshot).put("_token", token));
+                    synchronized (BackgroundNoticeStore.LOCK) {
+                        if (!isCurrent(snapshot)) return Result.success();
+                        JSONObject current = BackgroundNoticeStore.load(getApplicationContext());
+                        current.put("pushRegistered", true);
+                        BackgroundNoticeStore.save(getApplicationContext(), current);
+                    }
+                } catch (Exception ignored) {
+                    synchronized (BackgroundNoticeStore.LOCK) {
+                        if (isCurrent(snapshot)) {
+                            JSONObject current = BackgroundNoticeStore.load(getApplicationContext());
+                            current.put("pushRegistered", false);
+                            BackgroundNoticeStore.save(getApplicationContext(), current);
+                        }
+                    }
+                }
+                boolean includeRoutine = expectedDevice != null || System.currentTimeMillis() - snapshot.optLong("lastRoutineCheck", 0) >= 3L * 60 * 60 * 1000;
                 // Bounded batches catch up without keeping the phone awake indefinitely.
                 for (int batch = 0; batch < 4 && !isStopped(); batch++) {
                     JSONArray notices = new JSONArray(request(snapshot, "poll_customer_notifications_v2", credential(snapshot).put("_include_routine", includeRoutine)));

@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { supabase } from "@/integrations/supabase/client";
 
-export type BackgroundNoticeStatus = { enabled: boolean; permission: boolean; sound?: boolean; backgroundRestricted?: boolean; lastCheck: number; result: string };
+export type BackgroundNoticeStatus = { enabled: boolean; permission: boolean; sound?: boolean; pushRegistered?: boolean; batteryOptimized?: boolean; backgroundRestricted?: boolean; lastCheck: number; result: string };
 interface BackgroundNoticesPlugin {
   bindAccount(options: { uid: string }): Promise<void>;
   prepare(options: { uid: string }): Promise<{ device: string; secret: string }>;
@@ -36,7 +36,11 @@ export function syncBackgroundNotices(uid: string | null, role: string | null) {
     const credential = await BackgroundNotices.prepare({ uid });
     if (current !== revision) { await BackgroundNotices.stop(); return; }
     const { data, error: identityError } = await supabase.auth.getUser();
-    if (identityError || data.user?.id !== uid) {
+    if (identityError) {
+      // A network failure must not cancel the independently authenticated native worker.
+      throw new Error("Could not verify your account. Check your connection and retry enabling alerts.");
+    }
+    if (data.user?.id !== uid) {
       await BackgroundNotices.stop();
       throw new Error("Sign in again to enable background alerts.");
     }

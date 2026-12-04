@@ -270,6 +270,79 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_fcm_jobs: {
+        Row: {
+          attempts: number
+          device_id: string
+          id: string
+          lease: string | null
+          next_attempt: string
+          notice_id: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          device_id: string
+          id?: string
+          lease?: string | null
+          next_attempt?: string
+          notice_id: string
+          state?: string
+        }
+        Update: {
+          attempts?: number
+          device_id?: string
+          id?: string
+          lease?: string | null
+          next_attempt?: string
+          notice_id?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_fcm_jobs_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "customer_background_devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_fcm_jobs_notice_id_fkey"
+            columns: ["notice_id"]
+            isOneToOne: false
+            referencedRelation: "customer_notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_fcm_tokens: {
+        Row: {
+          device_id: string
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_id: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          device_id?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_fcm_tokens_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: true
+            referencedRelation: "customer_background_devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_invites: {
         Row: {
           customer_id: string
@@ -834,6 +907,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_customer_fcm: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          job: string
+          lease_id: string
+        }[]
+      }
       claim_web_push_jobs: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -848,6 +928,10 @@ export type Database = {
           animal_id: string
           photo_path: string
         }[]
+      }
+      customer_fcm_allowed: {
+        Args: { _device: string; _notice: string }
+        Returns: boolean
       }
       customer_has_payment_due: {
         Args: { _customer: string; _owner: string }
@@ -875,6 +959,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      finish_customer_fcm: {
+        Args: { _job: string; _lease: string; _result: string; _token?: string }
+        Returns: undefined
+      }
       finish_web_push_job: {
         Args: { _claim: string; _job: string; _result: string }
         Returns: undefined
@@ -896,6 +984,13 @@ export type Database = {
       poll_customer_notifications_v2: {
         Args: { _device: string; _include_routine?: boolean; _secret: string }
         Returns: Json
+      }
+      prepare_customer_fcm: {
+        Args: { _job: string; _lease: string }
+        Returns: {
+          device: string
+          token: string
+        }[]
       }
       provision_customer_login: {
         Args: {
@@ -922,6 +1017,10 @@ export type Database = {
       }
       register_background_device: {
         Args: { _device: string; _secret: string }
+        Returns: undefined
+      }
+      register_customer_fcm: {
+        Args: { _device: string; _secret: string; _token: string }
         Returns: undefined
       }
       remind_unpaid_customers: {

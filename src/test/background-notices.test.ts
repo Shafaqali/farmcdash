@@ -20,6 +20,15 @@ beforeEach(() => {
   mocks.rpc.mockResolvedValue({ error: null });
 });
 describe("Android background notice account lifecycle", () => {
+  it("preserves native background work when account verification is temporarily offline", async () => {
+    const { syncBackgroundNotices } = await import("@/lib/background-notices");
+    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: new Error("Failed to fetch") });
+    await expect(syncBackgroundNotices("customer-a", "customer")).rejects.toThrow("Check your connection");
+    expect(mocks.native.stop).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    await syncBackgroundNotices("customer-a", "customer");
+    expect(mocks.native.activate).toHaveBeenCalledOnce();
+  });
   it("registers only the verified customer and passes no Auth tokens to native storage", async () => {
     const { syncBackgroundNotices } = await import("@/lib/background-notices");
     await syncBackgroundNotices("customer-a", "customer");

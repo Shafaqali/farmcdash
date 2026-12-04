@@ -140,8 +140,10 @@ public class BackgroundNoticesPlugin extends Plugin {
             try {
                 JSONObject config = BackgroundNoticeStore.load(getContext());
                 call.resolve(new JSObject().put("enabled", config != null && config.optBoolean("enabled"))
+                    .put("pushRegistered", config != null && config.optBoolean("pushRegistered"))
                     .put("permission", canNotify(getContext())).put("sound", channelSound(getContext(), CHANNEL))
                     .put("backgroundRestricted", Build.VERSION.SDK_INT >= 28 && getContext().getSystemService(android.app.ActivityManager.class).isBackgroundRestricted())
+                    .put("batteryOptimized", Build.VERSION.SDK_INT >= 23 && !getContext().getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getContext().getPackageName()))
                     .put("lastCheck", config == null ? 0 : config.optLong("lastCheck"))
                     .put("result", config == null ? "" : config.optString("result")));
             } catch (Exception error) { call.reject("Could not read notification status"); }
@@ -197,6 +199,7 @@ public class BackgroundNoticesPlugin extends Plugin {
         BackgroundNoticeStore.clear(context);
         WorkManager.getInstance(context).cancelUniqueWork(PERIODIC);
         WorkManager.getInstance(context).cancelUniqueWork(IMMEDIATE);
+        WorkManager.getInstance(context).cancelAllWorkByTag(CustomerMessagingService.TAG);
         if (Build.VERSION.SDK_INT >= 23) {
             NotificationManager manager = context.getSystemService(NotificationManager.class);
             for (StatusBarNotification n : manager.getActiveNotifications()) {
