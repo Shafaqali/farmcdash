@@ -46,3 +46,8 @@
 - [x] Verify customer scoping, charge totals and customer-detail routing with four passing tests; preview build passes.
 - [x] Verify signed-in payment creation and reload through the UI with temporary customer and animal; paid status, receipt month and next collection confirmed on phone/desktop layouts, no page errors. Temporary test records removed.
 - [ ] Launch on physical Android phone — unavailable in this environment; APK compilation and signature verified only.
+# Version 38 native push
+- [x] Merge Android FCM client changes and additive private queue migration; connect Firebase Messaging and validate sending permission without delivery.
+- [x] Verify sender: 165 tests pass; unauthenticated dispatch rejected (401); queue tables are server-only; Firebase validate-only request succeeds; existing five-minute managed schedule remains active. No Android phone is registered yet.
+- [ ] Publish updated sender and test actual customer phone delivery — needs publication and a physical v38 Android phone.
+- [ ] Build/sign v38 APK — requires Java, Android SDK and the prior signing certificate.

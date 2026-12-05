@@ -47,7 +47,8 @@ export async function dispatchCustomerFcm(transport: typeof fetch = fetch) {
             else {
               const body = await response.text();
               console.error(`FCM send failed [${response.status}]`);
-              if (response.status === 404 || body.includes("UNREGISTERED")) result = "invalid_token";
+              // A gateway 404 is not proof that the phone token expired.
+              if (body.includes('"UNREGISTERED"')) result = "invalid_token";
               else if (response.status === 400) result = "dropped";
             }
           }
@@ -55,7 +56,8 @@ export async function dispatchCustomerFcm(transport: typeof fetch = fetch) {
           result = "retry";
         }
         if (result === "sent") sent++;
-        await db.rpc("finish_customer_fcm", { _job: job.job, _lease: job.lease_id, _result: result, _token: token });
+        const finished = await db.rpc("finish_customer_fcm", { _job: job.job, _lease: job.lease_id, _result: result, _token: token });
+        if (finished.error) throw new Error("Native push acknowledgement unavailable");
       }),
     );
   return { processed: jobs.length, sent, configured: true };
