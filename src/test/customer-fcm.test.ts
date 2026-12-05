@@ -19,7 +19,7 @@ beforeEach(() => {
 describe("Native customer push", () => {
   it("sends only a data wake signal without financial or health details", async () => {
     const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 200 }));
-    expect(await dispatchCustomerFcm(transport)).toEqual({ processed: 1, sent: 1, configured: true });
+    expect(await dispatchCustomerFcm(transport)).toEqual({ processed: 1, sent: 1, retry: 0, dropped: 0, retired: 0, configured: true });
     const init = transport.mock.calls[0]?.[1];
     expect(JSON.parse(String(init?.body))).toEqual({ message: {
       token: target.token, data: { kind: "customer_updates", device: target.device },
@@ -48,7 +48,11 @@ describe("Native customer push", () => {
   });
 
   it("retires a token only on an explicit unregistered-device response", async () => {
-    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response('{"error":{"details":[{"errorCode":"UNREGISTERED"}]}}', { status: 404 }));
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ error: {
+      code: 404, status: "NOT_FOUND", details: [{
+        "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError", errorCode: "UNREGISTERED",
+      }],
+    } }), { status: 404 }));
     await dispatchCustomerFcm(transport);
     expect(mocks.rpc).toHaveBeenCalledWith("finish_customer_fcm", {
       _job: "test-job", _lease: "test-lease", _result: "invalid_token", _token: target.token,
@@ -59,6 +63,20 @@ describe("Native customer push", () => {
     vi.stubEnv("FIREBASE_MESSAGING_API_KEY", "");
     expect(await dispatchCustomerFcm()).toEqual({ processed: 0, sent: 0, configured: false });
     expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'UNREGISTERED',
+    '{"error":"UNREGISTERED"}',
+    '{"error":{"details":[{"errorCode":"UNREGISTERED"}]}}',
+    '{"error":{"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","errorCode":"UNREGISTERED"}]}}',
+    '{"error":{"details":[{"@type":"type.googleapis.com/google.firebase.fcm.v1.FcmError","errorCode":"INVALID_ARGUMENT"}]}}',
+  ])("never retires a token for an unconfirmed 404: %s", async (body) => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status: 404 }));
+    expect(await dispatchCustomerFcm(transport)).toMatchObject({ retry: 1, retired: 0 });
+    expect(mocks.rpc).toHaveBeenCalledWith("finish_customer_fcm", {
+      _job: "test-job", _lease: "test-lease", _result: "retry", _token: target.token,
+    });
   });
 
   it("reports failed acknowledgement instead of claiming queue completion", async () => {

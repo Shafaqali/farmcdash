@@ -47,6 +47,7 @@
 - [x] Verify signed-in payment creation and reload through the UI with temporary customer and animal; paid status, receipt month and next collection confirmed on phone/desktop layouts, no page errors. Temporary test records removed.
 - [ ] Launch on physical Android phone — unavailable in this environment; APK compilation and signature verified only.
 # Version 38 native push
+- [ ] Review v38 receiver/account validation, structured token retirement, acknowledgement failures and separate native/web dispatcher status; verify production schedule and run regression checks.
 - [x] Merge Android FCM client changes and additive private queue migration; connect Firebase Messaging and validate sending permission without delivery.
 - [x] Verify sender: 165 tests pass; unauthenticated dispatch rejected (401); queue tables are server-only; Firebase validate-only request succeeds; existing five-minute managed schedule remains active. No Android phone is registered yet.
 - [ ] Publish updated sender and test actual customer phone delivery — needs publication and a physical v38 Android phone.

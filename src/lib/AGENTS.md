@@ -1,1 +1,2 @@
 - Android customer push: FCM wake signals go through the Firebase Messaging connector from the managed web-push-dispatch cron route (no edge function or service-account secret; Cloud lacks service-role keys for edge code).
+- Retire native tokens only for typed FCM UNREGISTERED responses; acknowledge RPC success before counting completion and report native/web dispatch outcomes separately so browser delivery cannot hide native failure.
