@@ -21,6 +21,7 @@ import { Route as AnimalsIdRouteImport } from './routes/animals.$id'
 import { Route as AnimalsNewRouteImport } from './routes/animals.new'
 import { Route as CustomersIdRouteImport } from './routes/customers.$id'
 import { Route as ApiPublicAccountsRouteImport } from './routes/api/public/accounts'
+import { Route as ApiPublicPushWakeRouteImport } from './routes/api/public/push-wake'
 import { Route as ApiPublicWebPushRouteImport } from './routes/api/public/web-push'
 import { Route as ApiPublicWebPushDispatchRouteImport } from './routes/api/public/web-push-dispatch'
 
@@ -84,6 +85,11 @@ const ApiPublicAccountsRoute = ApiPublicAccountsRouteImport.update({
   path: '/api/public/accounts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPushWakeRoute = ApiPublicPushWakeRouteImport.update({
+  id: '/api/public/push-wake',
+  path: '/api/public/push-wake',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebPushRoute = ApiPublicWebPushRouteImport.update({
   id: '/api/public/web-push',
   path: '/api/public/web-push',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/animals/new': typeof AnimalsNewRoute
   '/customers/$id': typeof CustomersIdRoute
   '/api/public/accounts': typeof ApiPublicAccountsRoute
+  '/api/public/push-wake': typeof ApiPublicPushWakeRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
   '/api/public/web-push-dispatch': typeof ApiPublicWebPushDispatchRoute
 }
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/animals/new': typeof AnimalsNewRoute
   '/customers/$id': typeof CustomersIdRoute
   '/api/public/accounts': typeof ApiPublicAccountsRoute
+  '/api/public/push-wake': typeof ApiPublicPushWakeRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
   '/api/public/web-push-dispatch': typeof ApiPublicWebPushDispatchRoute
 }
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/animals/new': typeof AnimalsNewRoute
   '/customers/$id': typeof CustomersIdRoute
   '/api/public/accounts': typeof ApiPublicAccountsRoute
+  '/api/public/push-wake': typeof ApiPublicPushWakeRoute
   '/api/public/web-push': typeof ApiPublicWebPushRoute
   '/api/public/web-push-dispatch': typeof ApiPublicWebPushDispatchRoute
 }
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/animals/new'
     | '/customers/$id'
     | '/api/public/accounts'
+    | '/api/public/push-wake'
     | '/api/public/web-push'
     | '/api/public/web-push-dispatch'
   fileRoutesByTo: FileRoutesByTo
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/animals/new'
     | '/customers/$id'
     | '/api/public/accounts'
+    | '/api/public/push-wake'
     | '/api/public/web-push'
     | '/api/public/web-push-dispatch'
   id:
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/animals/new'
     | '/customers/$id'
     | '/api/public/accounts'
+    | '/api/public/push-wake'
     | '/api/public/web-push'
     | '/api/public/web-push-dispatch'
   fileRoutesById: FileRoutesById
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   ScanRoute: typeof ScanRoute
   SettingsRoute: typeof SettingsRoute
   ApiPublicAccountsRoute: typeof ApiPublicAccountsRoute
+  ApiPublicPushWakeRoute: typeof ApiPublicPushWakeRoute
   ApiPublicWebPushRoute: typeof ApiPublicWebPushRoute
   ApiPublicWebPushDispatchRoute: typeof ApiPublicWebPushDispatchRoute
 }
@@ -296,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-wake': {
+      id: '/api/public/push-wake'
+      path: '/api/public/push-wake'
+      fullPath: '/api/public/push-wake'
+      preLoaderRoute: typeof ApiPublicPushWakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/web-push': {
       id: '/api/public/web-push'
       path: '/api/public/web-push'
@@ -348,6 +368,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScanRoute: ScanRoute,
   SettingsRoute: SettingsRoute,
   ApiPublicAccountsRoute: ApiPublicAccountsRoute,
+  ApiPublicPushWakeRoute: ApiPublicPushWakeRoute,
   ApiPublicWebPushRoute: ApiPublicWebPushRoute,
   ApiPublicWebPushDispatchRoute: ApiPublicWebPushDispatchRoute,
 }

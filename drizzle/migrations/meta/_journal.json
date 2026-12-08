@@ -141,6 +141,13 @@
       "when": 1796404713182,
       "tag": "0019_v38_native_customer_push",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796691668211,
+      "tag": "0020_instant_push_wake",
+      "breakpoints": true
     }
   ]
 }

@@ -606,6 +606,25 @@ export type Database = {
         }
         Relationships: []
       }
+      push_wake_config: {
+        Row: {
+          id: boolean
+          secret: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          secret: string
+          url: string
+        }
+        Update: {
+          id?: boolean
+          secret?: string
+          url?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           role: Database["public"]["Enums"]["farm_account_role"]
@@ -1049,6 +1068,7 @@ export type Database = {
         Returns: undefined
       }
       shared_animal: { Args: { _animal_id: string }; Returns: Json }
+      verify_push_wake: { Args: { _token: string }; Returns: boolean }
       web_push_delivery_health: {
         Args: Record<PropertyKey, never>
         Returns: boolean
