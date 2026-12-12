@@ -1,5 +1,6 @@
 - [x] Integrate v35 source and missing notification/profile SQL; 113 tests and supplied isolated SQL checks passed; live temporary owner health save/reload, two distinct manual notices, customer ID RPC rejection, owner-page redirect and association revocation verified. Temporary records removed; original 6 animals, 2 customers, 4 payments and 2 photos preserved. Preview build OK. APK/signing unavailable without Java/Android SDK; background sound/scheduling requires a physical phone.
 # Test-data request
+- [x] Added 94 labeled species-matching private photos; all 100 test animals now have stored photos (50 goats, 20 buffaloes, 20 sheep, 10 cows). Existing six test photos and six original animal records/photo paths are unchanged; photo bucket remains private. Owner-session UI verification unavailable because requesting email has no matching app account.
 - [x] Added the approved 50 customers and 100 animals as persistent test records to the retained owner account; totals are now 52 customers and 106 animals, with two animals per test customer.
 - [x] Verified real app animal/customer deletion with a temporary owner and confirmed both temporary database rows reached zero while the approved 50/100 batch remained intact; direct owner preview sign-in was unavailable, so the batch was verified by owner-scoped database reads rather than that account's UI.
 
