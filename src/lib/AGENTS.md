@@ -4,3 +4,4 @@
 
 - Platform administration uses protected UUID membership and authorization-checked read-only RPCs, never widened farm RLS, to preserve ordinary account isolation.
 - About Us uses curated content and a separate append-only public marketing bucket; private farm photos must never be copied automatically. Activation waits for the specified existing verified identity.
+- About Us photo publishing must verify the marketing bucket is public before committing photo paths, so workspace privacy restrictions cannot produce broken public links; text-only publishing remains available.

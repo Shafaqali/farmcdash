@@ -477,6 +477,39 @@ export type Database = {
         }
         Relationships: []
       }
+      farm_about_content: {
+        Row: {
+          document: NonNullable<Json>
+          id: boolean
+          revision: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          document?: NonNullable<Json>
+          id?: boolean
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          document?: NonNullable<Json>
+          id?: boolean
+          revision?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "farm_about_content_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       login_aliases: {
         Row: {
           alias: string
@@ -1052,6 +1085,7 @@ export type Database = {
         }
         Returns: string
       }
+      read_farm_about: { Args: Record<PropertyKey, never>; Returns: Json }
       record_owned_vaccination: {
         Args: {
           _animal_id: string
@@ -1090,6 +1124,10 @@ export type Database = {
       revoke_customer_access: {
         Args: { _customer_id: string }
         Returns: undefined
+      }
+      save_farm_about: {
+        Args: { _document: Json; _revision: number }
+        Returns: Json
       }
       save_login_profile: {
         Args: { _email: string; _login: string; _name: string; _phone: string }
