@@ -42,9 +42,11 @@ export async function readAbout() { return contentSchema.parse(await rpc("read_f
 export async function saveAbout(document: AboutDocument, revision: number) {
   return contentSchema.parse(await rpc("save_farm_about", { _document: aboutSchema.parse(document), _revision: revision }));
 }
-export function aboutPhotoUrl(path: string) {
-  if (!path || !photoPath.safeParse(path).success) return undefined;
-  return supabase.storage.from("farm-about").getPublicUrl(path).data.publicUrl;
+export async function signAboutPhoto(path: string) {
+  if (!path || !photoPath.safeParse(path).success) throw new Error("Invalid About Us photo path");
+  const { data, error } = await supabase.storage.from("farm-about").createSignedUrl(path, 600);
+  if (error || !data?.signedUrl) throw new Error("Could not load this photo. Check the v40 photo permissions and try again.");
+  return data.signedUrl;
 }
 export async function uploadAboutPhoto(file: File) {
   const prepared = await prepareAnimalPhoto(file);

@@ -162,6 +162,20 @@
       "when": 1797357240404,
       "tag": "0022_complete_missing_v39_about_us",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797359087106,
+      "tag": "0023_v40_private_about_photo_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797359166400,
+      "tag": "0024_v40_remove_public_about_photo_guard",
+      "breakpoints": true
     }
   ]
 }

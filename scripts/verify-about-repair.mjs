@@ -1,4 +1,4 @@
-// Isolated permission and publish checks for the missing v39 About Us migration.
+// Isolated permission and publish checks for v39 repair plus private v40 photo access.
 // PGLITE_MODULE points at a separately installed @electric-sql/pglite/dist/index.js.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,9 +19,12 @@ await db.exec(`
  INSERT INTO storage.buckets VALUES('farm-about',false);
  CREATE TABLE storage.objects(bucket_id text,name text);
  ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
- GRANT INSERT ON storage.objects TO authenticated;
+ GRANT SELECT, INSERT ON storage.objects TO authenticated;
+ GRANT SELECT ON storage.objects TO anon;
 `);
 await db.exec(readFileSync(new URL("../APPLY-ABOUT-v39-missing.sql", import.meta.url), "utf8"));
+await db.exec(readFileSync(new URL("../drizzle/migrations/0023_v40_private_about_photo_reads.sql", import.meta.url), "utf8"));
+await db.exec(readFileSync(new URL("../drizzle/migrations/0024_v40_remove_public_about_photo_guard.sql", import.meta.url), "utf8"));
 const scalar = async (sql, params) => Object.values((await db.query(sql, params)).rows[0])[0];
 const asUser = async id => db.exec(`RESET ROLE; SET test.uid='${id}'; SET ROLE authenticated`);
 await asUser(admin);
@@ -31,19 +34,26 @@ assert.equal(current.revision, 1, "text-only publishing works with private bucke
 const path = `about/${admin}.jpg`;
 await db.exec(`INSERT INTO storage.objects VALUES('farm-about','${path}')`);
 const photoDoc = { ...current.document, heroPath: path };
-await assert.rejects(scalar("SELECT public.save_farm_about($1,$2)", [photoDoc, 1]), /Public About Us photos are blocked/);
-assert.equal((await scalar("SELECT public.read_farm_about()")).revision, 1, "blocked photo publishing leaves content unchanged");
-await db.exec("RESET ROLE; UPDATE storage.buckets SET public=true WHERE id='farm-about'");
-await asUser(admin);
+const draft = `about/${ordinary}.webp`;
+await db.exec(`INSERT INTO storage.objects VALUES('farm-about','${draft}')`);
+assert.equal(await scalar("SELECT count(*)::int FROM storage.objects"), 2, "admin can preview drafts");
 current = await scalar("SELECT public.save_farm_about($1,$2)", [photoDoc, 1]);
-assert.equal(current.revision, 2, "photo publishing works once bucket is public");
+assert.equal(current.revision, 2, "private photo publishing works");
 await assert.rejects(scalar("SELECT public.save_farm_about($1,$2)", [photoDoc, 1]), /changed elsewhere/);
 await asUser(ordinary);
+assert.equal(await scalar("SELECT count(*)::int FROM storage.objects"), 1, "ordinary viewer sees published path only");
+assert.equal(await scalar("SELECT public.can_read_about_photo($1)", [draft]), false);
 await assert.rejects(scalar("SELECT public.save_farm_about($1,$2)", [photoDoc, 2]), /Superadmin access required/);
 await assert.rejects(db.exec(`INSERT INTO storage.objects VALUES('farm-about','about/${ordinary}.jpg')`), /row-level security/);
 await db.exec("RESET ROLE; SET ROLE anon");
 assert.equal((await scalar("SELECT public.read_farm_about()")).revision, 2);
 await assert.rejects(scalar("SELECT public.save_farm_about($1,$2)", [photoDoc, 2]), /permission denied/);
 await assert.rejects(db.query("SELECT * FROM public.farm_about_content"), /permission denied/);
-console.log("PASS: text publishing, private-photo rejection without content loss, public-photo publishing, stale revision rejection, nonadmin denial, anonymous read-only access.");
+assert.equal(await scalar("SELECT count(*)::int FROM storage.objects"), 1, "anonymous viewer sees only published image");
+assert.equal(await scalar("SELECT public.can_read_about_photo($1)", [draft]), false);
+await asUser(admin);
+current = await scalar("SELECT public.save_farm_about($1,$2)", [{ ...current.document, heroPath: "" }, 2]);
+await db.exec("RESET ROLE; SET test.uid=''; SET ROLE anon");
+assert.equal(await scalar("SELECT count(*)::int FROM storage.objects"), 0, "removing reference revokes fresh reads");
+console.log("PASS: private photo publishing, draft admin previews, published-only ordinary/anonymous reads, removed-path denial, stale revision rejection, nonadmin upload/publish denial, original records preserved.");
 await db.close();

@@ -3,5 +3,5 @@
 - Immediate delivery: a statement trigger on customer_notifications posts (pg_net, after commit) to /api/public/push-wake with a database-generated credential checked by the service-role-only verify_push_wake RPC; the one-minute managed schedule on web-push-dispatch is the retry fallback. Never dispatch from the browser.
 
 - Platform administration uses protected UUID membership and authorization-checked read-only RPCs, never widened farm RLS, to preserve ordinary account isolation.
-- About Us uses curated content and a separate append-only public marketing bucket; private farm photos must never be copied automatically. Activation waits for the specified existing verified identity.
-- About Us photo publishing must verify the marketing bucket is public before committing photo paths, so workspace privacy restrictions cannot produce broken public links; text-only publishing remains available.
+- About Us uses curated content and a separate append-only private marketing bucket; private farm photos must never be copied automatically. Protected membership controls editing.
+- About Us photos use account/path-keyed ten-minute signed links renewed after eight minutes; Storage permits nonadmin reads only for exact published paths, so drafts stay private without enabling public buckets. Selected files preview transiently and failed uploads never update published paths.

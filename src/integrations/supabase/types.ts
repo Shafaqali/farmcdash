@@ -972,6 +972,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      can_read_about_photo: { Args: { _path: string }; Returns: boolean }
       can_read_animal_care: { Args: { _animal_id: string }; Returns: boolean }
       can_read_customer_notice: {
         Args: {

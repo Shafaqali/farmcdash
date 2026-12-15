@@ -1,17 +1,23 @@
+import { AboutPhoto } from "@/components/AboutPhoto";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { aboutPhotoUrl, aboutSchema, readAbout, saveAbout, uploadAboutPhoto, type AboutContent, type AboutDocument } from "@/lib/platform-admin";
+import { aboutSchema, readAbout, saveAbout, uploadAboutPhoto, type AboutContent, type AboutDocument } from "@/lib/platform-admin";
 
 function TextField({ label, value, onChange, maxLength, multiline = false, required = false, type = "text" }: { label: string; value: string; onChange: (value: string) => void; maxLength: number; multiline?: boolean; required?: boolean; type?: string }) {
   const props = { value, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.target.value), maxLength, required, className: "mt-2 rounded-xl" };
   return <label className="block text-sm font-semibold">{label}{multiline ? <Textarea {...props} rows={4} /> : <Input {...props} type={type} />}</label>;
 }
 function PhotoField({ label, path, disabled, onChoose, onRemove }: { label: string; path: string; disabled: boolean; onChoose: (file: File) => void; onRemove: () => void }) {
-  return <div className="space-y-3 rounded-xl border p-4"><p className="text-sm font-semibold">{label}</p>{path && <img src={aboutPhotoUrl(path)} alt={`${label} preview`} className="max-h-56 w-full rounded-xl object-contain" />}<label className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold ${disabled ? "opacity-50" : "hover:bg-muted"}`}><ImagePlus className="h-4 w-4" />{path ? "Replace photo" : "Upload photo"}<input type="file" className="sr-only" aria-label={label} accept="image/jpeg,image/png,image/webp,image/bmp" disabled={disabled} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) onChoose(file); }} /></label>{path && <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={onRemove}>Remove from page</Button>}<p className="text-xs text-muted-foreground">Published photos are public. New images resize before upload.</p></div>;
+  const [selected, setSelected] = useState<File | null>(null);
+  const [localPreview, setLocalPreview] = useState("");
+  useEffect(() => { if (!selected) { setLocalPreview(""); return; } const url = URL.createObjectURL(selected); setLocalPreview(url); return () => URL.revokeObjectURL(url); }, [selected]);
+  useEffect(() => { setSelected(null); }, [path]);
+  useEffect(() => { if (!disabled) setSelected(null); }, [disabled]);
+  return <div className="space-y-3 rounded-xl border p-4"><p className="text-sm font-semibold">{label}</p>{path && !localPreview && <AboutPhoto path={path} alt={`${label} preview`} className="max-h-56 w-full rounded-xl object-contain" />}{localPreview && <img src={localPreview} alt={`${label} selected preview`} className="max-h-56 w-full rounded-xl object-contain" />}<label className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-sm font-semibold ${disabled ? "opacity-50" : "hover:bg-muted"}`}><ImagePlus className="h-4 w-4" />{path ? "Replace photo" : "Upload photo"}<input type="file" className="sr-only" aria-label={label} accept="image/jpeg,image/png,image/webp,image/bmp" disabled={disabled} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) { setSelected(file); onChoose(file); } }} /></label>{path && <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => { setSelected(null); onRemove(); }}>Remove from page</Button>}<p className="text-xs text-muted-foreground">Photos use private storage and temporary viewing links. Published photos are visible on About Us. New images resize before upload.</p></div>;
 }
 export function AboutEditor({ uid }: { uid: string }) {
   const query = useQuery({ queryKey: ["about-editor", uid], queryFn: readAbout, refetchOnWindowFocus: false });

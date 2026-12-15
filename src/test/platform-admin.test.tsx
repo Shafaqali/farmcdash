@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn(), uid: "admin-one", access: { data
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, Link: ({ to, children, ...props }: { to: string; children: React.ReactNode }) => <a href={to} {...props}>{children}</a> }));
 vi.mock("@/lib/farm-data", () => ({ useFarm: () => ({ uid: mocks.uid }), inr: (n: number) => `INR ${n}`, fmtDate: (date: string) => date }));
 vi.mock("@/lib/platform-admin", async importOriginal => ({ ...await importOriginal<typeof import("@/lib/platform-admin")>(), useSuperAdmin: () => mocks.access, adminDashboard: mocks.overview, adminRecords: mocks.records, readAbout: mocks.read, saveAbout: mocks.save, uploadAboutPhoto: mocks.upload }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc, storage: { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://farm.test/${path}` } }) }) } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: mocks.rpc, storage: { from: () => ({ createSignedUrl: async (path: string) => ({ data: { signedUrl: `https://farm.test/${path}?signed=1` }, error: null }) }) } } }));
 import { AdminPage } from "@/components/AdminPage";
 import { AboutPage } from "@/components/AboutPage";
 import { aboutSchema, checkSuperAdmin } from "@/lib/platform-admin";
@@ -27,6 +27,21 @@ describe("Platform administration", () => {
   it("shows public About Us content as text and supports retry", async () => {
     mocks.read.mockResolvedValue({ document: { ...doc, description: "<script>untrusted()</script>" }, revision: 0, updated_at: "2026-12-15" });
     const view = render(wrapper(<AboutPage />)); expect(await screen.findByText("<script>untrusted()</script>")).toBeInTheDocument(); expect(view.container.querySelector("script")).toBeNull();
+  });
+  it("previews a selected image before upload completes and clears it on failure", async () => {
+    mocks.access.data = true; mocks.overview.mockResolvedValue({ rows: [], matching: 0 });
+    let rejectUpload!: (reason: Error) => void;
+    mocks.upload.mockImplementation(() => new Promise((_, reject) => { rejectUpload = reject; }));
+    const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:local-preview");
+    const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    render(wrapper(<AdminPage />)); fireEvent.click(screen.getByRole("button", { name: "About Us editor" }));
+    const picker = await screen.findByLabelText("Farm cover photo");
+    fireEvent.change(picker, { target: { files: [new File(["photo"], "farm.jpg", { type: "image/jpeg" })] } });
+    expect(await screen.findByAltText("Farm cover photo selected preview")).toHaveAttribute("src", "blob:local-preview");
+    expect(screen.getByRole("button", { name: /Please wait/ })).toBeDisabled();
+    rejectUpload(new Error("Upload unavailable")); expect(await screen.findByRole("alert")).toHaveTextContent("Upload unavailable");
+    await waitFor(() => expect(screen.queryByAltText("Farm cover photo selected preview")).not.toBeInTheDocument());
+    expect(revoke).toHaveBeenCalledWith("blob:local-preview"); create.mockRestore(); revoke.mockRestore();
   });
   it("retains edits and explains publish conflicts", async () => {
     mocks.access.data = true; mocks.overview.mockResolvedValue({ rows: [], matching: 0 }); mocks.save.mockRejectedValue(new Error("About Us changed elsewhere. Reload before publishing."));
