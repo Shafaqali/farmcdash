@@ -13,7 +13,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   const path = useLocation({ select: (location) => location.pathname });
   const [signingOut, setSigningOut] = useState(false);
   return <div className="mx-auto min-h-svh max-w-2xl pb-28">
-    <header className="glass sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-3 sm:px-5"><Link to="/my-animals" className="min-w-0"><Brand /></Link><div className="flex shrink-0 items-center gap-1"><CustomerNotifications /><Button variant="ghost" size="icon" aria-label="Sign out" title="Sign out" disabled={signingOut} className="rounded-full text-muted-foreground" onClick={async () => {
+    <header className="glass sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-3 sm:px-5"><Link to="/about" aria-label="About Star Goats Farm" className="min-w-0"><Brand /></Link><div className="flex shrink-0 items-center gap-1"><CustomerNotifications /><Button variant="ghost" size="icon" aria-label="Sign out" title="Sign out" disabled={signingOut} className="rounded-full text-muted-foreground" onClick={async () => {
       if (signingOut) return; setSigningOut(true);
       try { await signOutFarmAccount(); await queries.cancelQueries(); queries.clear(); await navigate({ to: "/my-animals", replace: true }); }
       catch { toast.error("Could not sign out. Please try again."); }

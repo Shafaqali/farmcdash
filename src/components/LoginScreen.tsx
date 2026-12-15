@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { rememberPushDestination } from "@/lib/web-push";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, LockKeyhole, Mail, UserRound } from "lucide-react";
@@ -75,7 +76,7 @@ export function LoginScreen() {
     <div className="min-h-svh bg-background">
       <main className="flex min-h-svh flex-col justify-center px-6 py-8 sm:px-10">
         <div className="mx-auto w-full max-w-sm">
-        <Brand large />
+        <Link to="/about" aria-label="About Star Goats Farm"><Brand large /></Link>
         <div className="mx-auto w-full max-w-sm py-6 lg:py-8">
           <h1 className="text-center text-2xl font-semibold">{confirmation ? "Check your email" : "Welcome"}</h1>
           {confirmation ? <div className="mt-8 space-y-5">

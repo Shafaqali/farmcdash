@@ -1,0 +1,44 @@
+[
+  {
+    "capability": "v39 source integration",
+    "source": "uploaded v39 archive",
+    "outcome": "merge only reviewed feature changes",
+    "status": "verified",
+    "next_action": "source integrated; 193 tests, build and public navigation checks passed; live admin awaits activation"
+  },
+  {
+    "capability": "v39 database and protected membership",
+    "source": "APPLY-SUPERADMIN-v39.sql",
+    "outcome": "hold until existing target account verified; no old migrations replayed",
+    "status": "blocked",
+    "next_action": "user confirmed account not created; create/verify target, re-query UUID, then migrate only new additive SQL and create public marketing bucket with Storage tool"
+  },
+  {
+    "capability": "public About Us images",
+    "source": "farm-about bucket",
+    "outcome": "public marketing images only, private animal photos unchanged",
+    "status": "blocked",
+    "next_action": "create bucket with Storage tool after verified identity prerequisite"
+  },
+  {
+    "capability": "existing records, auth, providers and notification schedule",
+    "source": "current project",
+    "outcome": "preserve unchanged",
+    "status": "preserved",
+    "next_action": "regression checks"
+  },
+  {
+    "capability": "Android APK",
+    "source": "uploaded source and APK validation notes",
+    "outcome": "version metadata only; no APK attached in archive and no Java/SDK found",
+    "status": "blocked",
+    "next_action": "Android build environment and signing key required"
+  },
+  {
+    "capability": "deployment and physical device checks",
+    "source": "current published app",
+    "outcome": "not performed",
+    "status": "pending",
+    "next_action": "publish after activation and test on real phone"
+  }
+]

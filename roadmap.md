@@ -1,3 +1,9 @@
+# Version 39
+- [x] Merge reviewed v39 admin/About Us screens, logo/Profile links and version 1.39/build 39 metadata; current records, notification code, connections, secrets and navigation styling preserved.
+- [x] 193 tests across 41 files, isolated supplied SQL authorization/content suite and preview build passed. Running signed-out browser checked logo → About Us activation notice, Back → login, admin → login and 390px bounds. Real admin login/uploads and physical Android checks remain blocked by activation/device prerequisites.
+- [ ] Activate v39 SQL and public marketing Storage after sakinzo.work@gmail.com exists and is verified; current identity lookup returned no account and the user confirmed it has not been created. Do not stage SQL in migration history before activation.
+- [ ] Android APK/device verification: no APK in uploaded source; Java and Android SDK unavailable.
+
 - [x] Integrate v35 source and missing notification/profile SQL; 113 tests and supplied isolated SQL checks passed; live temporary owner health save/reload, two distinct manual notices, customer ID RPC rejection, owner-page redirect and association revocation verified. Temporary records removed; original 6 animals, 2 customers, 4 payments and 2 photos preserved. Preview build OK. APK/signing unavailable without Java/Android SDK; background sound/scheduling requires a physical phone.
 # Test-data request
 - [x] Added 94 labeled species-matching private photos; all 100 test animals now have stored photos (50 goats, 20 buffaloes, 20 sheep, 10 cows). Existing six test photos and six original animal records/photo paths are unchanged; photo bucket remains private. Owner-session UI verification unavailable because requesting email has no matching app account.

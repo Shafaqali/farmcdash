@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto min-h-screen max-w-2xl pb-28">
       <header className="glass sticky top-0 z-30 flex items-center justify-between border-b px-5 py-3">
-        <Link to="/" className="flex min-w-0 items-center">
+        <Link to="/about" aria-label="About Star Goats Farm" className="flex min-w-0 items-center">
           <Brand />
         </Link>
         <div className="flex shrink-0 items-center gap-2"><FarmExport /><NotificationBell /></div>
