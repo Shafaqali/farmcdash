@@ -16,9 +16,11 @@ import { Route as AnimalsRouteImport } from './routes/animals'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as MyAnimalsRouteImport } from './routes/my-animals'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsConditionsRouteImport } from './routes/terms-conditions'
 import { Route as AnimalsIdRouteImport } from './routes/animals.$id'
 import { Route as AnimalsNewRouteImport } from './routes/animals.new'
 import { Route as CustomersIdRouteImport } from './routes/customers.$id'
@@ -62,6 +64,11 @@ const MyAnimalsRoute = MyAnimalsRouteImport.update({
   path: '/my-animals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -75,6 +82,11 @@ const ScanRoute = ScanRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsConditionsRoute = TermsConditionsRouteImport.update({
+  id: '/terms-conditions',
+  path: '/terms-conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnimalsIdRoute = AnimalsIdRouteImport.update({
@@ -122,9 +134,11 @@ export interface FileRoutesByFullPath {
   '/categories': typeof CategoriesRoute
   '/customers': typeof CustomersRouteWithChildren
   '/my-animals': typeof MyAnimalsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/scan': typeof ScanRoute
   '/settings': typeof SettingsRoute
+  '/terms-conditions': typeof TermsConditionsRoute
   '/animals/$id': typeof AnimalsIdRoute
   '/animals/new': typeof AnimalsNewRoute
   '/customers/$id': typeof CustomersIdRoute
@@ -141,9 +155,11 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/customers': typeof CustomersRouteWithChildren
   '/my-animals': typeof MyAnimalsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/scan': typeof ScanRoute
   '/settings': typeof SettingsRoute
+  '/terms-conditions': typeof TermsConditionsRoute
   '/animals/$id': typeof AnimalsIdRoute
   '/animals/new': typeof AnimalsNewRoute
   '/customers/$id': typeof CustomersIdRoute
@@ -161,9 +177,11 @@ export interface FileRoutesById {
   '/categories': typeof CategoriesRoute
   '/customers': typeof CustomersRouteWithChildren
   '/my-animals': typeof MyAnimalsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/scan': typeof ScanRoute
   '/settings': typeof SettingsRoute
+  '/terms-conditions': typeof TermsConditionsRoute
   '/animals/$id': typeof AnimalsIdRoute
   '/animals/new': typeof AnimalsNewRoute
   '/customers/$id': typeof CustomersIdRoute
@@ -182,9 +200,11 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/my-animals'
+    | '/privacy-policy'
     | '/profile'
     | '/scan'
     | '/settings'
+    | '/terms-conditions'
     | '/animals/$id'
     | '/animals/new'
     | '/customers/$id'
@@ -201,9 +221,11 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/my-animals'
+    | '/privacy-policy'
     | '/profile'
     | '/scan'
     | '/settings'
+    | '/terms-conditions'
     | '/animals/$id'
     | '/animals/new'
     | '/customers/$id'
@@ -220,9 +242,11 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/my-animals'
+    | '/privacy-policy'
     | '/profile'
     | '/scan'
     | '/settings'
+    | '/terms-conditions'
     | '/animals/$id'
     | '/animals/new'
     | '/customers/$id'
@@ -240,9 +264,11 @@ export interface RootRouteChildren {
   CategoriesRoute: typeof CategoriesRoute
   CustomersRoute: typeof CustomersRouteWithChildren
   MyAnimalsRoute: typeof MyAnimalsRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
   ScanRoute: typeof ScanRoute
   SettingsRoute: typeof SettingsRoute
+  TermsConditionsRoute: typeof TermsConditionsRoute
   ApiPublicAccountsRoute: typeof ApiPublicAccountsRoute
   ApiPublicPushWakeRoute: typeof ApiPublicPushWakeRoute
   ApiPublicWebPushRoute: typeof ApiPublicWebPushRoute
@@ -300,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyAnimalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -319,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-conditions': {
+      id: '/terms-conditions'
+      path: '/terms-conditions'
+      fullPath: '/terms-conditions'
+      preLoaderRoute: typeof TermsConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/animals/$id': {
@@ -406,9 +446,11 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesRoute: CategoriesRoute,
   CustomersRoute: CustomersRouteWithChildren,
   MyAnimalsRoute: MyAnimalsRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,
   ScanRoute: ScanRoute,
   SettingsRoute: SettingsRoute,
+  TermsConditionsRoute: TermsConditionsRoute,
   ApiPublicAccountsRoute: ApiPublicAccountsRoute,
   ApiPublicPushWakeRoute: ApiPublicPushWakeRoute,
   ApiPublicWebPushRoute: ApiPublicWebPushRoute,

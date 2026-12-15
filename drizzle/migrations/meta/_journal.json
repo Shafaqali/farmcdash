@@ -176,6 +176,13 @@
       "when": 1797359166400,
       "tag": "0024_v40_remove_public_about_photo_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797361700475,
+      "tag": "0025_v41_private_legal_pages",
+      "breakpoints": true
     }
   ]
 }

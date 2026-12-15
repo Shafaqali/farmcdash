@@ -5,3 +5,4 @@
 - Platform administration uses protected UUID membership and authorization-checked read-only RPCs, never widened farm RLS, to preserve ordinary account isolation.
 - About Us uses curated content and a separate append-only private marketing bucket; private farm photos must never be copied automatically. Protected membership controls editing.
 - About Us photos use account/path-keyed ten-minute signed links renewed after eight minutes; Storage permits nonadmin reads only for exact published paths, so drafts stay private without enabling public buckets. Selected files preview transiently and failed uploads never update published paths.
+- Privacy Policy and Terms pages keep private drafts separate from explicitly published snapshots; protected superadmin membership, server validation and revision checks govern every edit, while public readers receive only published plain text and never draft or author data.

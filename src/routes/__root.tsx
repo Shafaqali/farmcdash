@@ -149,7 +149,7 @@ function AuthGate() {
   const { session, authReady, authError, retryAuth, retryAccount, role, roleReady, roleError } = useFarm();
   if (authError) return <div role="alert" className="space-y-4 p-8 text-center"><p>{authError}</p><button className="rounded-xl border px-4 py-3 font-semibold" onClick={retryAuth}>Retry session</button></div>;
   if (!authReady) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading…</div>;
-  if (!session) return path === "/about" ? <div className="mx-auto max-w-2xl px-5 py-6"><Outlet /></div> : <LoginScreen />;
+  if (!session) return ["/about", "/privacy-policy", "/terms-conditions"].includes(path) ? <div className="mx-auto max-w-2xl px-5 py-6"><Outlet /></div> : <LoginScreen />;
   if (!roleReady) return <div className="grid min-h-screen place-items-center text-muted-foreground">Loading account…</div>;
   if (roleError || !role) return <div role="alert" className="p-8 text-center text-destructive"><p>{roleError || "Account permissions unavailable"}</p><button className="mt-4 rounded-xl border px-4 py-3 font-semibold" onClick={retryAccount}>Retry account</button></div>;
   if (role === "customer") {

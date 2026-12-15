@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LegalLinks } from "@/components/LegalLinks";
 import { rememberPushDestination } from "@/lib/web-push";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, LockKeyhole, Mail, UserRound } from "lucide-react";
@@ -102,6 +103,7 @@ export function LoginScreen() {
             {!native && <div className="mt-6 space-y-5"><div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div><Button type="button" variant="outline" className="h-12 w-full bg-card" disabled={busy} onClick={google}>Continue with Google</Button></div>}
           </>}
         </div>
+        <LegalLinks />
         <div className="mx-auto flex max-w-sm items-start justify-center gap-2 text-center text-xs leading-5 text-muted-foreground"><LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" /><p>Your customers and payments stay private to your account.</p></div>
         </div>
       </main>

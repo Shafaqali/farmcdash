@@ -10,6 +10,8 @@ describe("App routing", () => {
   it("matches About Us and protected administration pages", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/about").at(-1)?.routeId).toBe("/about");
+    expect(router.matchRoutes("/privacy-policy").at(-1)?.routeId).toBe("/privacy-policy");
+    expect(router.matchRoutes("/terms-conditions").at(-1)?.routeId).toBe("/terms-conditions");
     expect(router.matchRoutes("/admin").at(-1)?.routeId).toBe("/admin");
   });
   it("matches a page for / instead of falling back to not found", () => {

@@ -608,6 +608,48 @@ export type Database = {
           },
         ]
       }
+      platform_legal_documents: {
+        Row: {
+          draft: NonNullable<Json>
+          draft_revision: number
+          kind: string
+          published: Json | null
+          published_at: string | null
+          published_revision: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          draft: NonNullable<Json>
+          draft_revision?: number
+          kind: string
+          published?: Json | null
+          published_at?: string | null
+          published_revision?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          draft?: NonNullable<Json>
+          draft_revision?: number
+          kind?: string
+          published?: Json | null
+          published_at?: string | null
+          published_revision?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_legal_documents_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_superadmins: {
         Row: {
           created_at: string
@@ -929,6 +971,7 @@ export type Database = {
         Args: { _device: string; _ids: string[]; _secret: string }
         Returns: undefined
       }
+      admin_read_legal_page: { Args: { _kind: string }; Returns: Json }
       animal_growth_photos: {
         Args: { _animal_id: string }
         Returns: {
@@ -1087,6 +1130,7 @@ export type Database = {
         Returns: string
       }
       read_farm_about: { Args: Record<PropertyKey, never>; Returns: Json }
+      read_legal_page: { Args: { _kind: string }; Returns: Json }
       record_owned_vaccination: {
         Args: {
           _animal_id: string
@@ -1128,6 +1172,15 @@ export type Database = {
       }
       save_farm_about: {
         Args: { _document: Json; _revision: number }
+        Returns: Json
+      }
+      save_legal_page: {
+        Args: {
+          _action: string
+          _document: Json
+          _kind: string
+          _revision: number
+        }
         Returns: Json
       }
       save_login_profile: {

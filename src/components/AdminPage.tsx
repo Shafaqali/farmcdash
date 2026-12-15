@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Building2, ChevronLeft, ChevronRight, RefreshC
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AboutEditor } from "@/components/AboutEditor";
+import { LegalEditor } from "@/components/LegalEditor";
 import { useFarm, inr, fmtDate } from "@/lib/farm-data";
 import { adminDashboard, adminRecords, recordSections, useSuperAdmin, type AdminOwner, type RecordSection } from "@/lib/platform-admin";
 
@@ -18,8 +19,8 @@ export function AdminPage() {
   return <AdminWorkspace key={uid} uid={uid} />;
 }
 function AdminWorkspace({ uid }: { uid: string }) {
-  const [tab, setTab] = useState<"dashboard" | "about">("dashboard");
-  return <div className="space-y-5"><div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><ShieldCheck className="h-4 w-4" />Platform administration</p><h1 className="mt-2 text-3xl font-bold">Superadmin dashboard</h1><p className="mt-2 text-sm leading-6 text-muted-foreground">View every farm and its customers. Publish the farm story from one place.</p></div><div className="flex gap-2 rounded-2xl bg-muted p-1.5" aria-label="Administration sections"><Button className="flex-1 rounded-xl" variant={tab === "dashboard" ? "default" : "ghost"} onClick={() => setTab("dashboard")}>All farms</Button><Button className="flex-1 rounded-xl" variant={tab === "about" ? "default" : "ghost"} onClick={() => setTab("about")}>About Us editor</Button></div>{tab === "dashboard" ? <Dashboard uid={uid} /> : <AboutEditor uid={uid} />}</div>;
+  const [tab, setTab] = useState<"dashboard" | "about" | "privacy" | "terms">("dashboard");
+  return <div className="space-y-5"><div><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><ShieldCheck className="h-4 w-4" />Platform administration</p><h1 className="mt-2 text-3xl font-bold">Superadmin dashboard</h1><p className="mt-2 text-sm leading-6 text-muted-foreground">View every farm and its customers. Publish the farm story from one place.</p></div><div className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1.5" aria-label="Administration sections"><Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs sm:text-sm" variant={tab === "dashboard" ? "default" : "ghost"} onClick={() => setTab("dashboard")}>All farms</Button><Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs sm:text-sm" variant={tab === "about" ? "default" : "ghost"} onClick={() => setTab("about")}>About Us editor</Button><Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs sm:text-sm" variant={tab === "privacy" ? "default" : "ghost"} onClick={() => setTab("privacy")}>Privacy Policy</Button><Button className="h-auto min-h-11 min-w-0 whitespace-normal rounded-xl px-2 py-2 text-xs sm:text-sm" variant={tab === "terms" ? "default" : "ghost"} onClick={() => setTab("terms")}>Terms &amp; Conditions</Button></div>{tab === "dashboard" ? <Dashboard uid={uid} /> : tab === "about" ? <AboutEditor uid={uid} /> : <LegalEditor key={tab} uid={uid} kind={tab} />}</div>;
 }
 function Search({ onSearch, placeholder }: { onSearch: (term: string) => void; placeholder: string }) {
   const [input, setInput] = useState("");

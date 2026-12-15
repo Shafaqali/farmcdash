@@ -1,4 +1,5 @@
 import { AboutPhoto } from "@/components/AboutPhoto";
+import { LegalLinks } from "@/components/LegalLinks";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Phone, Mail, ArrowLeft, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,5 +30,6 @@ export function AboutPage() {
       </article>)}</section>}
       {content.journey.length > 0 && <section className="rounded-3xl border bg-card p-6"><p className="text-xs font-bold uppercase tracking-widest text-primary">How we got here</p><h2 className="mt-1 text-2xl font-bold">Our journey</h2><ol className="mt-6 space-y-7 border-l-2 border-primary/20 pl-5">{content.journey.map(entry => <li key={entry.id} className="relative"><span className="absolute -left-[1.625rem] top-1.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />{entry.year && <p className="text-xs font-bold uppercase tracking-wider text-primary">{entry.year}</p>}<h3 className="mt-1 break-words text-lg font-bold">{entry.title}</h3><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">{entry.story}</p></li>)}</ol></section>}
     </>}
+    <LegalLinks />
   </div>;
 }
