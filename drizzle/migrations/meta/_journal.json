@@ -148,6 +148,13 @@
       "when": 1796691668211,
       "tag": "0020_instant_push_wake",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797356103494,
+      "tag": "0021_activate_verified_platform_superadmin",
+      "breakpoints": true
     }
   ]
 }

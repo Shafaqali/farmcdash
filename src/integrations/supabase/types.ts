@@ -575,6 +575,30 @@ export type Database = {
           },
         ]
       }
+      platform_superadmins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_superadmins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           contact_email: string
@@ -991,6 +1015,10 @@ export type Database = {
         Returns: string
       }
       is_farm_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_platform_superadmin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       limit_login_attempt: {
         Args: { _key: string; _limit: number }
         Returns: boolean
@@ -1068,6 +1096,19 @@ export type Database = {
         Returns: undefined
       }
       shared_animal: { Args: { _animal_id: string }; Returns: Json }
+      superadmin_dashboard: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
+      superadmin_farm_records: {
+        Args: {
+          _owner: string
+          _page?: number
+          _search?: string
+          _section: string
+        }
+        Returns: Json
+      }
       verify_push_wake: { Args: { _token: string }; Returns: boolean }
       web_push_delivery_health: {
         Args: Record<PropertyKey, never>
